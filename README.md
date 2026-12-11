@@ -6,9 +6,18 @@ This is a website containing the report for a project done in DSC 80 at
 UCSD where I cleaned, performed exploratory data analysis, assessed
 missingness, and conducted a hypothesis test.
 
+## At a glance
+
+- **Question:** Does a professional team win more often when its top laner is ahead in gold at 15 minutes?
+- **Data:** 2022 professional match data from Oracle's Elixir (149,401 rows, 56 columns), cut down to about 21,000 top lane rows.
+- **Approach:** Data cleaning, exploratory analysis with interactive charts, missingness checks with permutation tests, and a chi-squared test of independence.
+- **Result:** The chi-squared test (statistic about 1120, p-value far below 0.05) rejects the idea that a top lane gold lead has no link to winning.
+- **Tools:** Python, pandas, NumPy, Plotly, Jekyll (GitHub Pages).
+- **Related:** [Win/loss prediction model built on the same dataset](https://msanch023.github.io/lolprediction/)
+
 ## **Introduction**
 
-The data set I used was taken from [Oracle's Elixer](https://oracleselixir.com/tools/downloads) and contains information on
+The data set I used was taken from [Oracle's Elixir](https://oracleselixir.com/tools/downloads) and contains information on
 professional league of legends matches from 2022. This data set contains
 149401 rows and 56 columns. There are 12 rows per game with 10 of the
 rows containing information about the players and the last 2 containing
@@ -51,7 +60,7 @@ lane and the gold information of the two players.
 
 I started by removing all columns besides `position`, `champion`, `result`,
 `goldat15`, `opp_goldat15`, and `golddiffat15`. After I had isolated the
-6 columns that I would need, I filtered out all of the roles that werent
+6 columns that I would need, I filtered out all of the roles that weren't
 top. Once that was done I dropped the position column since the position
 filtering was already done. I then checked for any missing values and
 removed the rows that contained any. Lastly I created a new column
@@ -63,6 +72,7 @@ with `1` and `0` because I liked the binary look better.
 Here is the head of the data frame
 
 | position   | champion   |   result |   goldat15 |   opp_goldat15 |   golddiffat15 |   winning_lane |
+|---|---|---|---|---|---|---|
 | top        | Renekton   |        0 |       5025 |           4634 |            391 |              1 |
 | top        | Gragas     |        1 |       4634 |           5025 |           -391 |              0 |
 | top        | Gragas     |        0 |       4673 |           6157 |          -1484 |              0 |
@@ -99,12 +109,13 @@ it was interesting.
 ### **Interesting Aggregates**
 
 |   result |   mean |   median |     std |   min |   max |
+|---|---|---|---|---|---|
 |        0 | 5071.8 |     5009 | 603.128 |  2806 |  8288 |
 |        1 | 5401.1 |     5290 | 703.966 |  3062 |  9854 |
 
 
 This `groupby()` shows that when the top laners are winning they generally have 
-more gold than their opponents. While the gold differences dont seem like much, in 
+more gold than their opponents. While the gold differences don't seem like much, in 
 league of legends even a 200 gold lead can mean a won or lost fight. 
 
 
@@ -112,11 +123,11 @@ league of legends even a 200 gold lead can mean a won or lost fight.
 
 ### **NMAR Analysis**
 
-Due to the way the data is presented I believe that there is are columns in the 
+Due to the way the data is presented I believe that there are columns in the 
 dataset that are NMAR (not missing at random). A good example is how the gold 
 information for some of the players was missing but the gold information for 
 other players in the same game was present. There are also some games where the 
-gold information is completely missing for players but the it is present for 
+gold information is completely missing for players but it is present for 
 the teams overall. This points towards the possibility that the missingness 
 depends on the column itself and not another column. Some data that might suggest 
 that the data is MAR (missing at random) would be if it was missing based on the 
@@ -138,6 +149,7 @@ the null hypothesis.
 
 
 |        0 |        1 |   Total |
+|---|---|---|
 | 0.500094 | 0.499906 |       1 |
 | 0.5      | 0.5      |       1 |
 | 0.50008  | 0.49992  |       1 |
@@ -157,6 +169,7 @@ null hypothesis.
 For this table I only included the first 10 champions since there are more than 160 champions in the game
 
 |     Aatrox |      Ahri |      Akali |      Akshan |    Alistar |      Amumu |      Anivia |       Annie |   Aphelios |       Ashe|
+|---|---|---|---|---|---|---|---|---|---|
 | 0.0118615  | 0.0227448 | 0.012868   | 0.00179663  | 0.00576616 | 0.00385665 | 0.000442103 | 0.000112877 |  0.0302229 | 0.00366852 |
 | 0.00830126 | 0.028862  | 0.00951072 | 0.000604728 | 0.0117097  | 0.00307861 | 5.49753e-05 | 0.000109951 |  0.0459593 | 0.00153931 |
 | 0.0113414  | 0.0236386 | 0.0123775  | 0.00162249  | 0.00663454 | 0.00374297 | 0.000385542 | 0.00011245  |  0.0325221 | 0.00335743 |
@@ -179,10 +192,4 @@ to win the overall game.
 **P-value:** 1.4533165120851008e-245
 
 **Conclusion:** We reject the null hypothesis since there seems to be evidence 
-that winning a winning top laner does affect the outcome of the game.
-
-
-
-
-
-
+that a winning top laner does affect the outcome of the game.
